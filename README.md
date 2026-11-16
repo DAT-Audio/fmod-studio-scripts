@@ -24,6 +24,19 @@ apps for sound designers. It adds things FMOD Studio doesn't do on its own:
 Everything appears under **Scripts → DAT-audio Utilities** in FMOD Studio.
 The chart below says which tools change your project and which only read it.
 
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/shot-reference-viewer.jpg" alt="Reference Viewer"></td>
+    <td width="50%"><img src="docs/screenshots/shot-copy-paste-and-batch.jpg" alt="Copy-Paste Conditions and Batch Event Editor"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/shot-curve-library.jpg" alt="Automation Curve Library"></td>
+    <td width="50%"><img src="docs/screenshots/shot-profiler-first-person.jpg" alt="Profiler First Person View"></td>
+  </tr>
+</table>
+
+
 ## Requirements
 
 - **FMOD Studio 2.02, 2.03 or 2.04.**
