@@ -1,5 +1,5 @@
 // FMOD Studio Script — Audit Instrument Probability
-// Version: 1.1.0
+// Version: 1.1.1
 // ---------------------------------------------------------------------------
 // Reports events whose instruments have Trigger Probability switched ON but set
 // to a value that is almost certainly not what was intended:
@@ -76,13 +76,13 @@ function pcFormatPct(v) {
 // A framed block of text, used for the section headers in the report.
 function pcBox(textLines, width) {
     var lines = [];
-    lines.push("┌" + pcRepeat("─", width + 4) + "┐");
+    lines.push("+" + pcRepeat("-", width + 4) + "+");
     for (var i = 0; i < textLines.length; i++) {
         var t = textLines[i];
         if (t.length > width) t = t.substring(0, width);
-        lines.push("│  " + pcPadRight(t, width) + "  │");
+        lines.push("|  " + pcPadRight(t, width) + "  |");
     }
-    lines.push("└" + pcRepeat("─", width + 4) + "┘");
+    lines.push("+" + pcRepeat("-", width + 4) + "+");
     return lines;
 }
 
@@ -268,7 +268,7 @@ function pcVisitModule(m, trackName, prefix, out, seen) {
         } catch (e) {}
     }
 
-    var nestedPrefix = label + " ▸ ";
+    var nestedPrefix = label + " > ";
     for (var c = 0; c < children.length; c++) {
         pcVisitModule(children[c], trackName, nestedPrefix, out, seen);
     }
@@ -295,7 +295,7 @@ function pcGatherInstruments(ev) {
 // ── The tool ────────────────────────────────────────────────────────────────
 
 // Shown in the window title / console output; see the pack's top-level README.
-var PC_VERSION = "1.1.0";
+var PC_VERSION = "1.1.1";
 
 // Exported to "Audit & Detect.js", which shows the title and purpose and
 // a status line from `selection`, and calls execute() from the Run button.
@@ -383,7 +383,7 @@ module.exports = {
                 { widgetType: studio.ui.widgetType.Label,
                   text: "Finds instruments whose Trigger Probability is switched on but set to a " +
                         "value that does nothing (too high) or almost nothing (too low). " +
-                        "Read-only — nothing in the project is changed.",
+                        "Read-only - nothing in the project is changed.",
                   wordWrap: true },
                 { widgetType: studio.ui.widgetType.Label, text: "<hr/><b>Thresholds</b>" },
 
@@ -393,7 +393,7 @@ module.exports = {
                     spacing:    6,
                     items: [
                         { row: 0, column: 0, widgetType: studio.ui.widgetType.Label,
-                          text: "Report as redundant when probability is ≥" },
+                          text: "Report as redundant when probability is >=" },
                         { row: 0, column: 1, widgetId: "high",
                           widgetType: studio.ui.widgetType.LineEdit,
                           text: "" + DEFAULT_HIGH, minimumWidth: 60,
@@ -417,7 +417,7 @@ module.exports = {
 
                 { widgetType: studio.ui.widgetType.Label, text: "<hr/><b>Scope</b>" },
                 { widgetId: "scopeWhole", widgetType: studio.ui.widgetType.CheckBox,
-                  text: "Whole project — every event under the master event folder",
+                  text: "Whole project - every event under the master event folder",
                   isChecked: true,
                   onToggled: function () { pcSyncScope(this, "scopeSelection"); } },
                 { widgetId: "scopeSelection", widgetType: studio.ui.widgetType.CheckBox,
@@ -429,11 +429,11 @@ module.exports = {
                   text: "<i>Current selection: " + selectionText + "</i>" },
 
                 { widgetId: "extended", widgetType: studio.ui.widgetType.CheckBox,
-                  text: "        ↳  Extended search: also follow referenced events outside the selection",
+                  text: "        ->  Extended search: also follow referenced events outside the selection",
                   isChecked: false,
                   isEnabled: false },
                 { widgetType: studio.ui.widgetType.Label,
-                  text: "<i>Only applies to the selection scope — a whole-project scan already " +
+                  text: "<i>Only applies to the selection scope - a whole-project scan already " +
                         "covers every referenced event.</i>" },
 
                 { widgetType: studio.ui.widgetType.Label, text: "<hr/>" },
@@ -589,9 +589,9 @@ module.exports = {
                 for (var h = 0; h < grp.hits.length; h++) {
                     var hit  = grp.hits[h];
                     var note = "";
-                    if (isLow && hit.prob === 0) note = "   ← never plays";
-                    var where = "[" + hit.track + (hit.sheet !== "" ? " · " + hit.sheet : "") + "]";
-                    lines.push("         • " + pcPadLeft(pcFormatPct(hit.prob), 8) + "   " +
+                    if (isLow && hit.prob === 0) note = "   <- never plays";
+                    var where = "[" + hit.track + (hit.sheet !== "" ? " . " + hit.sheet : "") + "]";
+                    lines.push("         * " + pcPadLeft(pcFormatPct(hit.prob), 8) + "   " +
                                pcPadRight(hit.label, 52) + " " + where + note);
                 }
             }
@@ -599,11 +599,11 @@ module.exports = {
 
         var scopeLine = opts.whole
             ? "Whole project"
-            : ("Selection — " + selEvents.length + " event(s), " + selFolders.length + " folder(s)");
+            : ("Selection - " + selEvents.length + " event(s), " + selFolders.length + " folder(s)");
         var extLine = opts.whole
             ? "n/a (whole-project scan)"
             : (opts.extended
-                ? ("On — " + referencedCount + " referenced event(s) pulled in")
+                ? ("On - " + referencedCount + " referenced event(s) pulled in")
                 : "Off");
 
         var lines = [];
@@ -649,7 +649,7 @@ module.exports = {
 
             var lb = pcBox([
                 "SUSPICIOUSLY LOW PROBABILITY  (" + lowHitsTotal + ")",
-                "Probability is switched ON and below " + opts.low + "%. Rarely deliberate —",
+                "Probability is switched ON and below " + opts.low + "%. Rarely deliberate -",
                 "usually a typo or a leftover from testing. 0% never plays at all."
             ], BOX_WIDTH);
             for (var b2 = 0; b2 < lb.length; b2++) lines.push(lb[b2]);

@@ -1,0 +1,17 @@
+[package]
+name = "dat_loudness"
+version = "0.2.0"
+edition = "2021"
+description = "Silent loudness companion for the FMOD Studio Detect Loudness script (BS.1770-4 LUFS-I, true peak, sample peak)"
+license = "MIT"
+
+[dependencies]
+# Decoding for the compressed formats (MP3, AAC/M4A, ALAC, FLAC, Ogg Vorbis, AIFF, CAF).
+# Symphonia is MPL-2.0; see THIRD_PARTY_NOTICES in the pack.
+symphonia = { version = "0.6.1", default-features = false, features = ["all-codecs", "all-formats"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

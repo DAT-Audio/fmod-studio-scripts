@@ -1,5 +1,5 @@
 // FMOD Studio Script
-// Version: 1.1.0
+// Version: 1.1.1
 // Checks all Events in the project and reports any that are routed
 // directly to the Master Bus output (i.e. not via an intermediate bus).
 // Compatible with FMOD Studio 2.02.x and 2.03.x
@@ -14,7 +14,7 @@
 "use strict";
 
 // Shown in the window title / console output; see the pack's top-level README.
-var RTM_VERSION = "1.1.0";
+var RTM_VERSION = "1.1.1";
 
 // Exported to "Audit & Detect.js", which shows the title and purpose and
 // a status line from `selection`, and calls execute() from the Run button.
@@ -63,7 +63,7 @@ module.exports = {
             lines.push("PASS: All events are routed through an intermediate bus.");
         } else {
             lines.push("FAIL: " + offendingEvents.length + " event(s) routed directly to Master Bus.");
-            lines.push("─────────────────────────────────────────────");
+            lines.push("---------------------------------------------");
             offendingEvents.forEach(function (e, i) {
                 lines.push((i + 1) + ".  " + e.name);
                 lines.push("    " + e.path);

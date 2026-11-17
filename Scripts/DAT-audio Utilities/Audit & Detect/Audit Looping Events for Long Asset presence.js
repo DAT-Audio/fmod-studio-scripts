@@ -1,5 +1,5 @@
 // FMOD Studio Script — Looping Events with Long / Streamed Assets
-// Version: 1.1.0
+// Version: 1.1.1
 // ---------------------------------------------------------------------------
 // Checks every event independently for looping behaviour, then inspects all
 // audio assets inside it. Flags any event where a looping event contains an
@@ -26,7 +26,7 @@
 "use strict";
 
 // Shown in the window title / console output; see the pack's top-level README.
-var LPA_VERSION = "1.1.0";
+var LPA_VERSION = "1.1.1";
 
 // Exported to "Audit & Detect.js", which shows the title and purpose and
 // a status line from `selection`, and calls execute() from the Run button.
@@ -188,7 +188,7 @@ module.exports = {
 
         var loopLabel = {
             "loop_region":            "Loop Region",
-            "no_timeline_continuous": "No timeline — continuous parameter (possibly looping)"
+            "no_timeline_continuous": "No timeline - continuous parameter (possibly looping)"
         };
 
         var flagged = [];
@@ -217,7 +217,7 @@ module.exports = {
                 lines.push("       Assets (" + r.assets.length + ") :");
                 r.assets.forEach(function (a) {
                     var tag = a.streaming ? " [STREAMED]" : " [not streamed]";
-                    lines.push("         • " + a.filename + tag);
+                    lines.push("         * " + a.filename + tag);
                     lines.push("           Length   : " + a.lengthSec.toFixed(2) + "s");
                     lines.push("           Location : " + a.location);
                     lines.push("           Path     : " + a.assetPath);
@@ -238,10 +238,10 @@ module.exports = {
         } else {
 
             // -- Priority -----------------------------------------------------
-            lines.push("┌─────────────────────────────────────────────────────────────────────┐");
-            lines.push("│  PRIORITY  —  No loop keyword in name or path                       │");
-            lines.push("│  Most likely to be unintentional. Check these first.                │");
-            lines.push("└─────────────────────────────────────────────────────────────────────┘");
+            lines.push("+---------------------------------------------------------------------+");
+            lines.push("|  PRIORITY  -  No loop keyword in name or path                       |");
+            lines.push("|  Most likely to be unintentional. Check these first.                |");
+            lines.push("+---------------------------------------------------------------------+");
 
             if (priority.length === 0) {
                 lines.push("");
@@ -253,22 +253,22 @@ module.exports = {
             // -- Priority: Mx/VO sub-section ----------------------------------
             if (priorityMxVO.length > 0) {
                 lines.push("");
-                lines.push("    ┌─────────────────────────────────────────────────────────────┐");
-                lines.push("    │  Possible Music / VO  (" + priorityMxVO.length + ")" +
-                           repeatStr(" ", Math.max(0, 37 - ("" + priorityMxVO.length).length)) + "│");
-                lines.push("    │  Streaming may be intentional — verify before changing.     │");
-                lines.push("    └─────────────────────────────────────────────────────────────┘");
+                lines.push("    +-------------------------------------------------------------+");
+                lines.push("    |  Possible Music / VO  (" + priorityMxVO.length + ")" +
+                           repeatStr(" ", Math.max(0, 37 - ("" + priorityMxVO.length).length)) + "|");
+                lines.push("    |  Streaming may be intentional - verify before changing.     |");
+                lines.push("    +-------------------------------------------------------------+");
                 writeEntries(priorityMxVO, priority.length, lines);
             }
 
             // -- Full report --------------------------------------------------
             lines.push("");
             lines.push("");
-            lines.push("┌─────────────────────────────────────────────────────────────────────┐");
-            lines.push("│  FULL REPORT  —  All flagged events (" + flagged.length + ")" +
-                       repeatStr(" ", Math.max(0, 32 - ("" + flagged.length).length)) + "│");
-            lines.push("│  All looping events with assets >" + THRESHOLD_SEC + "s.                           │");
-            lines.push("└─────────────────────────────────────────────────────────────────────┘");
+            lines.push("+---------------------------------------------------------------------+");
+            lines.push("|  FULL REPORT  -  All flagged events (" + flagged.length + ")" +
+                       repeatStr(" ", Math.max(0, 32 - ("" + flagged.length).length)) + "|");
+            lines.push("|  All looping events with assets >" + THRESHOLD_SEC + "s.                           |");
+            lines.push("+---------------------------------------------------------------------+");
             writeEntries(flagged, 0, lines);
         }
 
@@ -277,11 +277,11 @@ module.exports = {
         lines.push("");
 
         var out = lines.join("\n");
-        studio.system.print("=== Looping Events — Long Asset Check v" + LPA_VERSION + " ===");
+        studio.system.print("=== Looping Events - Long Asset Check v" + LPA_VERSION + " ===");
         studio.system.print(out);
 
         studio.ui.showModalDialog({
-            windowTitle:   "Looping Events — Long Asset Check  v" + LPA_VERSION,
+            windowTitle:   "Looping Events - Long Asset Check  v" + LPA_VERSION,
             widgetType:    studio.ui.widgetType.TextEdit,
             readOnly:      true,
             text:          out,

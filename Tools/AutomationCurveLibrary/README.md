@@ -1,6 +1,6 @@
 # Automation Curve Library
 
-**Version 0.9.7** (Studio script 0.8.5), part of DAT-audio Utilities. For FMOD
+**Version 0.9.7** (Studio script 0.8.6), part of DAT-audio Utilities. For FMOD
 Studio 2.02, 2.03 and 2.04 on macOS (Apple silicon) and Windows (64-bit).
 By **Tobey Evans**.
 
@@ -11,7 +11,7 @@ trackpad, then apply to whatever is selected in Studio. It brings FMOD 2.04's
 
 | Part | Version | File |
 | --- | --- | --- |
-| Open Automation Curve Library… (Studio script) | 0.8.5 | `Scripts/DAT-audio Utilities/Open Automation Curve Library.js` |
+| Open Automation Curve Library… (Studio script) | 0.8.6 | `Scripts/DAT-audio Utilities/Open Automation Curve Library.js` |
 | Curve Library app, macOS | 0.9.7 | `Tools/AutomationCurveLibrary/curve_library` |
 | Curve Library app, Windows | 0.9.7 | `Tools/AutomationCurveLibrary/curve_library.exe` |
 | Factory curves (read-only) | 99 curves | `Tools/AutomationCurveLibrary/Libraries/Factory/` |
@@ -160,7 +160,7 @@ through the script, not through FMOD's libraries).
   reports it couldn't start the app, double-click `curve_library.exe` once in
   File Explorer and allow it there.
 - **Check it's installed:** after you open it, **Scripts → Show Script
-  Output** shows `[Automation Curve Library] v0.8.5 (macOS): started …`, or
+  Output** shows `[Automation Curve Library] v0.8.6 (macOS): started …`, or
   `(Windows)`.
 - **If you had the standalone version** (`Scripts/fmod_automation_curve_library.js`
   at the top of a Scripts folder), delete that file, or the menu item appears

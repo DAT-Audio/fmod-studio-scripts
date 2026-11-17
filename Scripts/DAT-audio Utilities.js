@@ -43,7 +43,7 @@
 "use strict";
 
 // Pack version — see the top-level README for every tool's own version.
-var DAT_PACK_VERSION = "1.7.0";
+var DAT_PACK_VERSION = "1.8.0";
 
 // Paths are relative to this file. Use forward slashes — Qt normalises them on
 // Windows too.

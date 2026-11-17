@@ -29,6 +29,7 @@ The "Software" is the DAT-audio Utilities pack and its tools:
   Scripts/DAT-audio Utilities/        (and everything inside it)
   Tools/AutomationCurveLibrary/
   Tools/FMOD_Event_Recorder/
+  Tools/LoudnessCompanion/
   Tools/ProfilerFirstPerson/
   Tools/ReferenceViewer/
   Tools/SandboxFirstPerson/

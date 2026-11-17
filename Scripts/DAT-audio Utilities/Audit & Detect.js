@@ -1,5 +1,5 @@
 // FMOD Studio Script — Audit & Detect
-// Version: 1.0.0
+// Version: 1.0.1
 // ---------------------------------------------------------------------------
 // Opens a NON-BLOCKING (modeless) window that gathers the pack's project
 // checks in one place. Each check gets a card that says what it's for and
@@ -127,7 +127,7 @@ function adtLiveText(kind, c) {
 }
 
 // Shown in the window title; see the pack's top-level README.
-var ADT_VERSION = "1.0.0";
+var ADT_VERSION = "1.0.1";
 
 studio.menu.addMenuItem({
     name: "DAT-audio Utilities\\Audit && Detect...",
@@ -171,7 +171,7 @@ studio.menu.addMenuItem({
             var status = null;
             try { status = w.findWidget("adt_status"); } catch (e) {}
             function say(html) { try { if (status) status.setText(html); } catch (e) {} }
-            say(GREY + "Running " + adtEscape(t.title) + "…</span>");
+            say(GREY + "Running " + adtEscape(t.title) + "...</span>");
             try {
                 t.tool.execute();
                 say(GREY + "Finished: " + adtEscape(t.title) + "</span>");
@@ -248,7 +248,7 @@ studio.menu.addMenuItem({
             sized({ widgetType: W.Label, wordWrap: true,
                     text: "Checks that read the project and report what they find. None of them " +
                           "change the project. Each opens its results in its own window and also " +
-                          "writes them to <b>Scripts → Show Script Output</b>. This window stays " +
+                          "writes them to <b>Scripts -> Show Script Output</b>. This window stays " +
                           "open, so you can select something in Studio and run another." },
                   ROW_W, 3 * LINE_H)
         ];

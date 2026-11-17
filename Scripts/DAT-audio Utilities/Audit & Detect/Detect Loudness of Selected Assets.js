@@ -1,5 +1,5 @@
 // FMOD Studio Script — Detect Loudness of Selected Assets
-// Version: 1.1.0
+// Version: 1.2.1
 // ---------------------------------------------------------------------------
 // Reports integrated loudness (LUFS-I), true peak (dBTP) and sample peak
 // (dBFS) for the audio assets selected in the Asset browser.
@@ -9,17 +9,16 @@
 //
 // Read-only: this script never modifies the project or the asset files.
 //
-// NO EXTERNAL TOOLS. The loudness maths is implemented here, in the script:
-// ITU-R BS.1770-4 K-weighting and gating for LUFS-I, and polyphase
-// oversampling for true peak. Nothing is installed, nothing is shelled out to
-// (except the clipboard copy), and no path is hardcoded, so the tool works in
-// any project on any machine it is dropped into.
+// THE MEASUREMENT: the dat_loudness companion (Tools/LoudnessCompanion) does the
+// work when it is installed. This script runs it once for the selection and shows
+// its results. Without it, the maths here is used: ITU-R BS.1770-4 K-weighting and
+// gating for LUFS-I, and polyphase oversampling for true peak. No path is
+// hardcoded, so the tool works in any project on any machine it is dropped into.
 //
-// THE TRADE-OFF: only uncompressed PCM is readable in pure script — WAV and
-// AIFF/AIFC, 8/16/24/32-bit integer and 32/64-bit float. Ogg Vorbis, MP3 and
-// FLAC assets are listed as skipped, because decoding them would mean shipping
-// a decoder. Most FMOD source assets are WAV, so in practice this covers the
-// asset bin.
+// FORMATS: the companion reads WAV, AIFF, MP3, AAC/M4A, ALAC, FLAC and Ogg Vorbis
+// (Opus is not supported). The maths in this file, used only when the companion
+// is missing, reads uncompressed WAV and AIFF (8/16/24/32-bit integer and 32/64-bit
+// float) and lists compressed files as skipped.
 //
 // Accuracy: validated against ffmpeg's ebur128 (the reference libebur128
 // implementation) across sample rates, bit depths, channel counts and content
@@ -44,6 +43,10 @@
 // ---------------------------------------------------------------------------
 
 "use strict";
+
+// Folder this script loads from (captured while the file loads; __dirname is
+// only valid then). Used to find Tools/LoudnessCompanion next to Scripts.
+var DLC_SCRIPT_DIR = (typeof __dirname === "string") ? __dirname : "";
 
 var DATAssetLoudness = (function () {
 
@@ -85,7 +88,7 @@ var DATAssetLoudness = (function () {
             return null;
         }
         if (typeof raw.length === "number") return raw;   // Array or typed array
-        return null;
+        return null;   // opaque object (FMOD 2.02): not readable here; the companion handles it
     }
 
     function u16le(b, o) { return b[o] | (b[o + 1] << 8); }
@@ -139,7 +142,14 @@ var DATAssetLoudness = (function () {
         var riff = tag4(head, 0);
 
         if (riff === "RIFF" || riff === "RF64") {
-            if (tag4(head, 8) !== "WAVE") return { error: "RIFF file is not WAVE" };
+            if (tag4(head, 8) !== "WAVE") {
+                var hx = "";
+                for (var hi2 = 0; hi2 < 12; hi2++) {
+                    var hv = head[hi2] & 0xff;
+                    hx += (hv < 16 ? "0" : "") + hv.toString(16) + " ";
+                }
+                return { error: "RIFF file is not WAVE (first bytes hex: " + hx + "; file size " + fileSize + ")" };
+            }
             var pos = 12, fmt = null, dataOffset = -1, dataBytes = 0, ds64Size = -1;
             while (pos + 8 <= head.length) {
                 var id = tag4(head, pos);
@@ -239,12 +249,12 @@ var DATAssetLoudness = (function () {
                      channelMask: 0, dataOffset: off, dataBytes: bytes, bigEndian: aBig };
         }
 
-        if (riff === "OggS") return { error: "Ogg Vorbis — compressed, not readable in script" };
-        if (riff === "fLaC") return { error: "FLAC — compressed, not readable in script" };
+        if (riff === "OggS") return { error: "Ogg Vorbis - compressed, not readable in script" };
+        if (riff === "fLaC") return { error: "FLAC - compressed, not readable in script" };
         if (head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33)
-            return { error: "MP3 — compressed, not readable in script" };
+            return { error: "MP3 - compressed, not readable in script" };
         if (head[0] === 0xFF && (head[1] & 0xE0) === 0xE0)
-            return { error: "MP3 — compressed, not readable in script" };
+            return { error: "MP3 - compressed, not readable in script" };
         return { error: "unrecognised file type '" + printableTag(riff) + "'" };
     }
 
@@ -663,16 +673,28 @@ var DATAssetLoudness = (function () {
     }
 
     // readBinary may return short. Loop until `want` bytes or the file ends.
+    // Describes what readBinary handed back, for the error text when a read
+    // comes up short (FMOD's return type varies by version).
+    function describeRaw(raw) {
+        if (raw === null) return "null";
+        if (raw === undefined) return "undefined";
+        var len = (raw.length !== undefined) ? ("length " + raw.length)
+                : (raw.byteLength !== undefined) ? ("byteLength " + raw.byteLength) : "no length";
+        return typeof raw + ", " + len;
+    }
+
     function readBytes(file, want) {
-        var parts = [], got = 0, guard = 0;
+        var parts = [], got = 0, guard = 0, firstRaw = undefined;
         while (got < want && guard++ < 100000) {
             var ask = Math.min(CHUNK_BYTES, want - got);
-            var b = L.asBytes(file.readBinary(ask));
+            var raw = file.readBinary(ask);
+            if (firstRaw === undefined) firstRaw = raw;
+            var b = L.asBytes(raw);
             if (!b || b.length === 0) break;
             parts.push(b);
             got += b.length;
         }
-        return { bytes: concatBytes(parts, got), length: got };
+        return { bytes: concatBytes(parts, got), length: got, firstRaw: describeRaw(firstRaw) };
     }
 
     function openRead(path) {
@@ -681,6 +703,87 @@ var DATAssetLoudness = (function () {
         if (!safe(function () { return f.exists(); }, false)) return null;
         if (!safe(function () { return f.open(studio.system.openMode.ReadOnly); }, false)) return null;
         return f;
+    }
+
+    // ── Companion: Tools/LoudnessCompanion/dat_loudness ─────────────────────
+    // A silent one-shot helper (Rust, no window, no FMOD dependency). It reads
+    // the WAV/AIFF files itself, so it does not depend on FMOD's readBinary,
+    // which FMOD 2.02 hands back as an opaque object the maths cannot read. It
+    // runs once for the whole selection and prints one JSON line per file. If
+    // it is missing or fails, the in-script maths below runs instead.
+
+    function dlcTrim(s) {
+        var a = 0, b = s.length;
+        while (a < b && s.charAt(a) <= " ") a++;
+        while (b > a && s.charAt(b - 1) <= " ") b--;
+        return s.substring(a, b);
+    }
+
+    function dlcExePath() {
+        var p = DLC_SCRIPT_DIR.split("\\").join("/");
+        var isWin = (safe(function () { return "" + studio.os.platform; }, "") === "win");
+        while (p.length) {
+            var cut = p.lastIndexOf("/");
+            if (p.substring(cut + 1).toLowerCase() === "scripts") {
+                return p.substring(0, cut + 1) + "Tools/LoudnessCompanion/" +
+                       (isWin ? "dat_loudness.exe" : "dat_loudness");
+            }
+            if (cut <= 0) break;
+            p = p.substring(0, cut);
+        }
+        return "";
+    }
+
+    // One JSON object per line; returns { absolutePath: object }.
+    function dlcParse(text) {
+        var out = {}, lines = ("" + text).split("\n");
+        for (var i = 0; i < lines.length; i++) {
+            var line = dlcTrim(lines[i]);
+            if (line.length === 0 || line.charAt(0) !== "{") continue;
+            var o = null;
+            try { o = JSON.parse(line); } catch (e) { o = null; }
+            if (o && typeof o.path === "string") out[o.path] = o;
+        }
+        return out;
+    }
+
+    // Converts one companion line into the same shape analyseFile() returns.
+    function dlcToResult(o) {
+        if (!o.ok) return { error: "" + o.error };
+        return {
+            lufs:         (o.lufsNote === "short") ? null
+                        : (o.lufsNote === "silent") ? -Infinity
+                        : o.lufs,
+            truePeakDb:   (o.truePeak === null) ? -Infinity : o.truePeak,
+            samplePeakDb: (o.samplePeak === null) ? -Infinity : o.samplePeak,
+            oversampled:  !!o.oversampled,
+            weights:      { assumed: !!o.layoutAssumed },
+            durationSec:  o.duration,
+            frames:       o.frames,
+            info: { container: o.container, encoding: o.encoding, channels: o.channels,
+                    sampleRate: o.rate, bitsPerSample: o.bits }
+        };
+    }
+
+    // Runs the companion over every path in one blocking call. Returns
+    // { map, exe } or null, in which case the caller uses the in-script maths.
+    function dlcRun(absPaths, maxMb) {
+        var exe = dlcExePath();
+        if (!exe || !safe(function () { return studio.system.getFile(exe).exists(); }, false)) return null;
+        if (absPaths.length === 0) return null;
+        var res;
+        try {
+            res = studio.system.start(exe, { args: ["--max-mb", "" + maxMb].concat(absPaths), timeout: 600000 });
+        } catch (e) {
+            studio.system.print("  companion did not start (" + e + ") - using the in-script maths");
+            return null;
+        }
+        if (!res || res.exitCode !== 0) {
+            studio.system.print("  companion exited with code " + (res ? res.exitCode : "?") +
+                                " - using the in-script maths");
+            return null;
+        }
+        return { map: dlcParse(res.standardOutput), exe: exe };
     }
 
     // ── Analyse one file ────────────────────────────────────────────────────
@@ -693,12 +796,20 @@ var DATAssetLoudness = (function () {
         if (!size) { safe(function () { f.close(); }); return { error: "file is empty or unreadable" }; }
         if (size > maxBytes) {
             safe(function () { f.close(); });
-            return { error: "skipped — " + (size / 1048576).toFixed(1) + " MB is over the size limit" };
+            return { error: "skipped - " + (size / 1048576).toFixed(1) + " MB is over the size limit" };
         }
 
         var headRead = readBytes(f, Math.min(size, 65536));
+        if (headRead.length < Math.min(size, 12)) {
+            safe(function () { f.close(); });
+            return { error: "could not read the file header (got " + headRead.length + " of " +
+                     size + " bytes; readBinary first returned " + headRead.firstRaw + ")" };
+        }
         var info = L.parseHeader(headRead.bytes, size);
-        if (info.error) { safe(function () { f.close(); }); return { error: info.error }; }
+        if (info.error) {
+            safe(function () { f.close(); });
+            return { error: info.error + " [readBinary: " + headRead.firstRaw + "]" };
+        }
 
         var totalFrames = Math.floor(info.dataBytes / info.blockAlign);
         if (totalFrames <= 0) { safe(function () { f.close(); }); return { error: "no audio frames in the data chunk" }; }
@@ -844,7 +955,12 @@ var DATAssetLoudness = (function () {
         var out = [], seen = {}, unresolved = [], i, j;
 
         function add(a) {
-            var key = safe(function () { return "" + a.id; }, null) || assetPathOf(a);
+            // Folder entries (a path ending in "/") are never measured. The project's
+            // asset list holds them too, so a folder's subfolders would otherwise be
+            // listed as skipped. Their files are added through the asset entries.
+            var ap = assetPathOf(a);
+            if (ap !== null && ap.charAt(ap.length - 1) === "/") return;
+            var key = safe(function () { return "" + a.id; }, null) || ap;
             if (key) {
                 if (seen["#" + key]) return;
                 seen["#" + key] = true;
@@ -857,7 +973,12 @@ var DATAssetLoudness = (function () {
         for (i = 0; i < selection.length; i++) {
             var item = selection[i];
 
-            if (safe(function () { return item.isOfType("Asset"); }, false) &&
+            // A bin folder can report itself as type "Asset" (FMOD 2.02 does), so
+            // the type alone isn't enough: a path ending in "/" is always a folder.
+            var itemPath = assetPathOf(item);
+            var itemIsFolderPath = (itemPath !== null && itemPath.charAt(itemPath.length - 1) === "/");
+            if (!itemIsFolderPath &&
+                safe(function () { return item.isOfType("Asset"); }, false) &&
                 !safe(function () { return item.isOfType("MasterAssetFolder"); }, false)) {
                 add(item);
                 continue;
@@ -959,7 +1080,7 @@ var DATAssetLoudness = (function () {
     // ── Export ──────────────────────────────────────────────────────────────
 
     // Shown in the window title / console output; see the pack's top-level README.
-    var LUF_VERSION = "1.1.0";
+    var LUF_VERSION = "1.2.1";
 
     // Exported to "Audit & Detect.js", which shows the title and purpose and
     // a status line from `selection`, and calls execute() from the Run button.
@@ -1022,7 +1143,7 @@ var DATAssetLoudness = (function () {
                         "Measure loudness of " + jobs.length + " asset" + (jobs.length === 1 ? "" : "s") +
                         " (" + totalMb.toFixed(1) + " MB)?\n\n" +
                         "The analysis runs inside FMOD's script engine, so Studio will be " +
-                        "unresponsive until it finishes — roughly a few seconds per minute " +
+                        "unresponsive until it finishes - roughly a few seconds per minute " +
                         "of stereo audio.\n\nFiles over " + DEFAULT_MAX_MB + " MB are skipped.");
                 }, true);
                 if (!go) return;
@@ -1032,7 +1153,19 @@ var DATAssetLoudness = (function () {
             var maxBytes = DEFAULT_MAX_MB * 1048576;
             var results = [], skipped = [];
             studio.system.print("=== Detect Loudness of Selected Assets v" + LUF_VERSION + " ===");
-            studio.system.print("Analysing " + jobs.length + " asset(s), " + totalMb.toFixed(1) + " MB…");
+            studio.system.print("Analysing " + jobs.length + " asset(s), " + totalMb.toFixed(1) + " MB...");
+
+            // One companion run for the whole selection, if it is installed.
+            var dlcPaths = [];
+            for (k = 0; k < jobs.length; k++) {
+                if (jobs[k].abs && jobs[k].abs !== "undefined") dlcPaths.push(jobs[k].abs);
+            }
+            var companion = dlcRun(dlcPaths, DEFAULT_MAX_MB);
+            var engineNote = companion
+                ? "Measured by the dat_loudness companion."
+                : "Measured in the script (companion not found; see Script Output).";
+            studio.system.print(companion ? "Engine: companion (" + companion.exe + ")"
+                                          : "Engine: in-script maths");
 
             for (k = 0; k < jobs.length; k++) {
                 var job = jobs[k];
@@ -1040,13 +1173,17 @@ var DATAssetLoudness = (function () {
                     skipped.push({ rel: job.rel, why: "asset has no file on disk" });
                     continue;
                 }
-                var r;
-                try { r = analyseFile(job.abs, maxBytes); }
-                catch (e) { r = { error: "analysis failed: " + e }; }
+                var r = null;
+                if (companion && Object.prototype.hasOwnProperty.call(companion.map, job.abs)) {
+                    r = dlcToResult(companion.map[job.abs]);
+                } else {
+                    try { r = analyseFile(job.abs, maxBytes); }
+                    catch (e) { r = { error: "analysis failed: " + e }; }
+                }
 
                 if (r.error) {
                     skipped.push({ rel: job.rel, why: r.error });
-                    studio.system.print("  skip  " + job.rel + "  — " + r.error);
+                    studio.system.print("  skip  " + job.rel + "  - " + r.error);
                 } else {
                     r.rel = job.rel;
                     results.push(r);
@@ -1083,7 +1220,7 @@ var DATAssetLoudness = (function () {
                 if (name.length <= cap) return name;
                 var keepTail = Math.floor((cap - 1) / 2);
                 var keepHead = cap - 1 - keepTail;
-                return name.substring(0, keepHead) + "…" +
+                return name.substring(0, keepHead) + "..." +
                        name.substring(name.length - keepTail);
             }
 
@@ -1113,7 +1250,7 @@ var DATAssetLoudness = (function () {
             lines.push("=== Loudness of Selected Assets ===");
             lines.push("");
             lines.push(results.length + " asset" + (results.length === 1 ? "" : "s") + " measured" +
-                       (skipped.length ? ("   ·   " + skipped.length + " skipped") : ""));
+                       (skipped.length ? ("   .   " + skipped.length + " skipped") : ""));
             lines.push("");
             lines.push("  " + pad("Asset", W_NAME, true) + "  " + pad("LUFS-I", W_LUFS) + "  " +
                        pad("dBTP", W_TP) + "  " + pad("dBFS", W_SP));
@@ -1145,7 +1282,7 @@ var DATAssetLoudness = (function () {
                 lines.push("");
                 lines.push("Skipped:");
                 for (k = 0; k < skipped.length; k++) {
-                    lines.push("    " + skipped[k].rel + "  —  " + skipped[k].why);
+                    lines.push("    " + skipped[k].rel + "  -  " + skipped[k].why);
                 }
             }
             if (found.unresolved.length) {
@@ -1157,13 +1294,14 @@ var DATAssetLoudness = (function () {
             lines.push("");
             lines.push("LUFS-I is ITU-R BS.1770-4 integrated loudness.  dBTP is true (inter-sample)");
             lines.push("peak.  dBFS is the highest raw sample.");
+            if (engineNote) lines.push(engineNote);
             // Only explain the special values that actually appear.
             if (anyShort) {
-                lines.push("'too short' — under 400 ms, less than one gating block, so integrated");
+                lines.push("'too short' - under 400 ms, less than one gating block, so integrated");
                 lines.push("loudness is undefined. The peaks are still measured.");
             }
             if (anySilent) {
-                lines.push("'silent' — digital silence, or everything below the -70 LUFS gate.");
+                lines.push("'silent' - digital silence, or everything below the -70 LUFS gate.");
             }
             if (anyAssumed) {
                 lines.push("Some multichannel files carry no channel mask; a standard speaker order");
@@ -1213,7 +1351,7 @@ var DATAssetLoudness = (function () {
                                   var ok = copyToClipboard(tsvText);
                                   var lbl = this.findWidget("copyStatus");
                                   if (lbl) lbl.setText(ok ? "Copied " + results.length + " rows to the clipboard."
-                                                          : "Could not reach the clipboard — copy from the text above.");
+                                                          : "Could not reach the clipboard - copy from the text above.");
                               } },
                             { widgetType: studio.ui.widgetType.PushButton,
                               text: "Close",

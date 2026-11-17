@@ -1,5 +1,5 @@
 // FMOD Studio Script — Bank Assignment Check
-// Version: 1.1.0
+// Version: 1.1.1
 // Validates whether events appear to be assigned to a suitable soundbank
 // based on their folder path hierarchy.
 // Compatible with FMOD Studio 2.02.x and 2.03.x
@@ -49,7 +49,7 @@ var RULES = [
         pathKeywords:      ["/ux/", "/ui/", "/interface/", "/menu/"],
         bankKeywords:      ["ux", "ui", "interface", "menu", "sfx", "fx"],
         exemptBankKeywords: ["dlc", "ep", "pack", "expansion"],
-        notes: "UX/UI events are commonly placed in an SFX bank — this is normal. " +
+        notes: "UX/UI events are commonly placed in an SFX bank - this is normal. " +
                "Flag raised if assigned to something clearly unrelated (e.g. Music or VO)."
     }
 ];
@@ -196,7 +196,7 @@ function hasDlcBankMatch(eventPath, bankNames) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Shown in the window title / console output; see the pack's top-level README.
-var BNK_VERSION = "1.1.0";
+var BNK_VERSION = "1.1.1";
 
 // Exported to "Audit & Detect.js", which shows the title and purpose and
 // a status line from `selection`, and calls execute() from the Run button.
@@ -270,7 +270,7 @@ module.exports = {
                 } else {
                     findings.push({
                         path: eventPath, banks: banksStr,
-                        msg:  rule.label + " event — expected a bank matching: " +
+                        msg:  rule.label + " event - expected a bank matching: " +
                               rule.bankKeywords.join(" / ") +
                               (rule.exemptBankKeywords.length
                                   ? " (or: " + rule.exemptBankKeywords.join(" / ") + " for DLC-scoped events)"

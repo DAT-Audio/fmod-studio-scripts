@@ -1,5 +1,5 @@
 // Automation Curve Library
-// Version: 0.8.5
+// Version: 0.8.6
 //
 // FMOD Studio 2.02, 2.03 and 2.04 side of the Automation Curve Library: 2.04-style automation
 // curve presets and precision editing, as a companion app. This script
@@ -56,7 +56,7 @@
 //
 // Menu: Scripts > DAT-audio Utilities > Open Automation Curve Library...
 
-var ACL_VERSION = "0.8.5";
+var ACL_VERSION = "0.8.6";
 var ACL_TITLE = "Automation Curve Library";
 var aclScriptDir = __dirname;       // valid only while this file loads
 
@@ -796,16 +796,47 @@ function aclPoll(w) {
         try { msg = JSON.parse(line); } catch (e) { aclLog("Unreadable line from the app: " + line.substring(0, 200)); continue; }
         reply = aclHandle(msg);
         ACL.handled++;
+        aclNoteAnswer();
         ACL.lastCmd = msg.cmd;
         // The app acknowledges each reply with an empty line, which ends this
         // call's wait for output at once (see the 0.6.0 note at the top).
         try { proc.writeStandardInput(JSON.stringify(reply) + "\n", 100); } catch (e) { aclLog("Couldn't answer the app: " + e); }
     }
-    if (ACL.handled) {
-        w.findWidget("acl_status").setText("<b>Linked.</b> Keep this window open while you use the Curve Library. " +
-            "<span style=\"color:#8a8a8a\">" + ACL.handled + " requests answered.</span>");
-    }
+    if (ACL.handled) aclUpdateRate(w);
 }
+
+// The link window shows how often Studio is asked for its state, over the last
+// 10 s. (A running total would climb for as long as the window stays open.)
+// Needs a clock; without one it falls back to the running total.
+var ACL_RATE_WINDOW_MS = 10000;
+function aclNow() {
+    try { return (typeof Date !== "undefined") ? new Date().getTime() : null; } catch (e) { return null; }
+}
+function aclNoteAnswer() {
+    var now = aclNow();
+    if (now === null) return;
+    if (!ACL.stamps) ACL.stamps = [];
+    ACL.stamps.push(now);
+}
+function aclUpdateRate(w) {
+    var now = aclNow(), text;
+    if (now === null) {
+        if (ACL.labelHandled === ACL.handled) return;
+        ACL.labelHandled = ACL.handled;
+        text = ACL.handled + " requests answered.";
+    } else {
+        if (now - (ACL.labelAt || 0) < 1000) return;   // refresh at most once a second
+        ACL.labelAt = now;
+        var cutoff = now - ACL_RATE_WINDOW_MS;
+        while (ACL.stamps.length && ACL.stamps[0] < cutoff) ACL.stamps.shift();
+        var span = Math.min(ACL_RATE_WINDOW_MS, now - (ACL.linkedAt || now)) / 1000;
+        text = (span < 1) ? "measuring the request rate..."
+             : (ACL.stamps.length / span).toFixed(1) + " requests per second to Studio";
+    }
+    w.findWidget("acl_status").setText("<b>Linked.</b> Keep this window open while you use the Curve Library. " +
+        "<span style=\"color:#8a8a8a\">" + text + "</span>");
+}
+
 
 function aclOpenLinkWindow() {
     var T = studio.ui.widgetType, L = studio.ui.layoutType;
@@ -846,6 +877,7 @@ function aclLaunch() {
     }
     if (!ACL.proc) return { error: "Couldn't start the Curve Library (no process)." };
     ACL.buf = ""; ACL.handled = 0; ACL.ended = false;
+    ACL.stamps = []; ACL.labelAt = 0; ACL.labelHandled = -1; ACL.linkedAt = aclNow();
     aclLog("v" + ACL_VERSION + " (" + aclPlatform() + "): started " + exe);
     aclOpenLinkWindow();
     return { ok: true };

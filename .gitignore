@@ -7,6 +7,8 @@ Tools/*/reference_viewer
 Tools/*/reference_viewer.exe
 Tools/*/sandbox_first_person
 Tools/*/sandbox_first_person.exe
+Tools/LoudnessCompanion/dat_loudness
+Tools/LoudnessCompanion/dat_loudness.exe
 
 # FMOD Engine libraries are never published (see README)
 *.dll

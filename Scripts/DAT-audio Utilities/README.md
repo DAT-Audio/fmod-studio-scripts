@@ -1,6 +1,6 @@
 # DAT-audio Utilities
 
-FMOD Studio script pack, **version 1.7.0**. All tools appear under **Scripts →
+FMOD Studio script pack, **version 1.8.0**. All tools appear under **Scripts →
 DAT-audio Utilities**.
 
 By **Tobey Evans**, who maintains the pack and its tools.
@@ -13,17 +13,17 @@ Rows marked ↳ are checks inside the **Audit & Detect…** window, not menu ite
 
 | Menu item | Version | File |
 | --- | --- | --- |
-| Audit & Detect… | 1.0.0 | `Audit & Detect.js` |
-| ↳ Audit Events Routed Directly to Master Bus | 1.1.0 | `Audit & Detect/Audit Events Routed Directly to Master.js` |
-| ↳ Audit Events vs. Bank Assignments | 1.1.0 | `Audit & Detect/Audit Events vs Bank Assignments.js` |
-| ↳ Audit Instrument Probability | 1.1.0 | `Audit & Detect/Audit Instrument Probability.js` |
-| ↳ Audit Looping Events for Long Asset presence | 1.1.0 | `Audit & Detect/Audit Looping Events for Long Asset presence.js` |
-| ↳ Detect Duplicate Event Names | 1.1.0 | `Audit & Detect/Detect Duplicate Event Names.js` |
-| ↳ Detect Loudness of Selected Assets | 1.1.0 | `Audit & Detect/Detect Loudness of Selected Assets.js` |
+| Audit & Detect… | 1.0.1 | `Audit & Detect.js` |
+| ↳ Audit Events Routed Directly to Master Bus | 1.1.1 | `Audit & Detect/Audit Events Routed Directly to Master.js` |
+| ↳ Audit Events vs. Bank Assignments | 1.1.1 | `Audit & Detect/Audit Events vs Bank Assignments.js` |
+| ↳ Audit Instrument Probability | 1.1.1 | `Audit & Detect/Audit Instrument Probability.js` |
+| ↳ Audit Looping Events for Long Asset presence | 1.1.1 | `Audit & Detect/Audit Looping Events for Long Asset presence.js` |
+| ↳ Detect Duplicate Event Names | 1.1.1 | `Audit & Detect/Detect Duplicate Event Names.js` |
+| ↳ Detect Loudness of Selected Assets | 1.2.1 | `Audit & Detect/Detect Loudness of Selected Assets.js` |
 | Copy Selected Event Names | 1.0.0 | `Copy Selected Event Names.js` |
 | Copy-Paste Conditions & Automation | 1.5.0 | `Copy-Paste Conditions & Automation.js` |
 | Edit Events in Batch… | 0.10.1 | `Edit Events in Batch.js` |
-| Open Automation Curve Library… | 0.9.7 (script 0.8.5) | `Open Automation Curve Library.js` + `../../Tools/AutomationCurveLibrary/` |
+| Open Automation Curve Library… | 0.9.7 (script 0.8.6) | `Open Automation Curve Library.js` + `../../Tools/AutomationCurveLibrary/` |
 | Open Profiler First Person View… | 0.6.0 (script 0.5.0) | `Open Profiler First Person View.js` + `../../Tools/ProfilerFirstPerson/` |
 | Open Reference Viewer… | 0.5.4 (script 0.5.4) | `Open Reference Viewer.js` + `../../Tools/ReferenceViewer/` |
 | Open Sandbox First Person View… | 0.3.0 (script 0.3.0) | `Open Sandbox First Person View.js` + `../../Tools/SandboxFirstPerson/` |
@@ -54,7 +54,7 @@ Install as described in the `README.md` two folders up: copy `Scripts` and
 specifically:
 
 - **Check it loaded:** **Scripts → Show Script Output** shows
-  `[DAT-audio Utilities] v1.7.0 loaded from …`, which also tells you which
+  `[DAT-audio Utilities] v1.8.0 loaded from …`, which also tells you which
   install is active.
 - **Event Recorder setup (once per install location):** first add the FMOD
   Engine libraries to `Tools/FMOD_Event_Recorder/libs/macos/` or `libs/windows/`.
@@ -72,7 +72,7 @@ specifically:
 
 ### Audit & Detect
 
-**Audit & Detect…** (v1.0.0) opens one window holding all the project checks.
+**Audit & Detect…** (v1.0.1) opens one window holding all the project checks.
 Each check has a card saying what it's for, a status line and a **Run**
 button. The status line follows your selection live: green **Ready:** says
 what Run will scan (for example *Ready: scans the whole project. No selection
@@ -86,38 +86,42 @@ project.
 
 The checks:
 
-**Audit Events Routed Directly to Master Bus** (v1.1.0) lists every event whose output
+**Audit Events Routed Directly to Master Bus** (v1.1.1) lists every event whose output
 goes straight to the Master Bus instead of through an intermediate bus.
 
-**Audit Events vs. Bank Assignments** (v1.1.0) checks that each event appears to be in a
+**Audit Events vs. Bank Assignments** (v1.1.1) checks that each event appears to be in a
 suitable bank, based on keywords in its folder path. The keyword rules are a
 table at the top of the script; extend it to match your project's naming
 conventions.
 
-**Audit Looping Events for Long Asset presence** (v1.1.0) flags looping events that
+**Audit Looping Events for Long Asset presence** (v1.1.1) flags looping events that
 contain an asset longer than 10 seconds. "Looping" means a loop region on the
 timeline, or (for events with no timeline) a continuous parameter, which is
 reported as "possibly looping". Events with no loop keyword in their name or
 path are listed first, and Music/VO events get their own sub-section.
 
-**Audit Instrument Probability** (v1.1.0) reports instruments with Trigger Probability
+**Audit Instrument Probability** (v1.1.1) reports instruments with Trigger Probability
 switched on but set to a value that's almost certainly unintended. **Redundant**
 means it's at or above 100%, so it always plays and the gate does nothing.
 **Suspiciously low** means it's under 10%, which is usually a typo. It scans
 the whole project or just the Event browser selection, optionally following
 event-reference instruments out of the selection.
 
-**Detect Duplicate Event Names** (v1.1.0) reports events that share a name anywhere in
+**Detect Duplicate Event Names** (v1.1.1) reports events that share a name anywhere in
 the project. Game code that refers to events by name alone can't tell these
 apart. Exact duplicates and case-only duplicates (`Footstep` vs `footstep`) are
 listed separately.
 
-**Detect Loudness of Selected Assets** (v1.1.0) works on the **Assets** tab, not events. Select
+**Detect Loudness of Selected Assets** (v1.2.1) works on the **Assets** tab, not events. Select
 assets or folders and it reports **LUFS-I**, **true peak (dBTP)** and **sample peak (dBFS)**
-per asset, with a Copy-as-TSV button for spreadsheets. The loudness maths (ITU-R BS.1770-4)
-is implemented in the script, so there's nothing to install. That's also why it reads
-**uncompressed PCM only**: WAV and AIFF. Ogg/MP3/FLAC assets are listed as skipped. It is
-CPU-bound and blocks Studio while it runs, so it asks for confirmation on large selections.
+per asset, with a Copy-as-TSV button for spreadsheets. The measurement is made by the
+**LoudnessCompanion** helper in `Tools/LoudnessCompanion/` (ITU-R BS.1770-4). It reads the
+files directly, so it works the same on FMOD 2.02 and 2.03. The helper reads WAV, AIFF, MP3,
+AAC/M4A, ALAC, FLAC and Ogg Vorbis. Opus is not supported and is listed as skipped. It takes
+about half a second per minute of audio. If the helper isn't installed, the script measures
+with its own code instead. That code reads only WAV and AIFF, and on FMOD 2.02 it can't read
+the file data, so those files are reported as skipped. Its third-party licences are listed in
+`Tools/LoudnessCompanion/THIRD_PARTY_NOTICES.txt`. Large selections ask for confirmation first.
 
 ### Editing
 
@@ -186,7 +190,7 @@ Then select one or more other instruments, in any event, and press **Paste**.
 Every paste writes a report to the window and to Show Script Output. A paste is
 made of many small edits, so Undo may need several steps to reverse one.
 
-**Open Automation Curve Library…** (v0.9.7, script 0.8.5) starts the Curve
+**Open Automation Curve Library…** (v0.9.7, script 0.8.6) starts the Curve
 Library app and a small **Curve Library link** window in Studio; keep the link
 window open while you work. Pick or draw a curve on the left, select what to
 automate in Studio, then choose the property, parameter and ranges under
@@ -362,6 +366,17 @@ clipboard, one per line, with **no GUIDs and no `event:/` paths**. That's just t
 names, ready to paste into a spreadsheet, a ticket or game code. Folders are recursed, the
 list is sorted alphabetically, and an event selected twice (directly and via its folder) is
 listed once.
+
+## What's new in 1.8.0
+
+- **Detect Loudness of Selected Assets** 1.2.1: the measurement moves into a small helper,
+  `Tools/LoudnessCompanion/` (macOS and Windows). It reads the audio files directly, so the
+  check works on FMOD 2.02 as well as 2.03, and it is much faster on long files. It also reads
+  compressed files: MP3, AAC/M4A, ALAC, FLAC and Ogg Vorbis. Without the helper, the check falls
+  back to its built-in maths, as before.
+- **Open Automation Curve Library** (script 0.8.6): the link window shows the request rate to
+  Studio per second, not a running total that kept climbing.
+- **Audit & Detect** checks: display text uses plain ASCII, so it reads correctly on Windows.
 
 ## What's new in 1.7.0
 

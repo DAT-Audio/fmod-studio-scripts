@@ -1,5 +1,5 @@
 // FMOD Studio Script — Detect Duplicate Event Names
-// Version: 1.1.0
+// Version: 1.1.1
 // ---------------------------------------------------------------------------
 // Checks every event in the project and reports events that share the same
 // name, regardless of where they sit in the folder hierarchy.
@@ -27,7 +27,7 @@
 "use strict";
 
 // Shown in the window title / console output; see the pack's top-level README.
-var DUP_VERSION = "1.1.0";
+var DUP_VERSION = "1.1.1";
 
 // Exported to "Audit & Detect.js", which shows the title and purpose and
 // a status line from `selection`, and calls execute() from the Run button.
@@ -146,10 +146,10 @@ module.exports = {
         function writeGroups(list, lines) {
             list.forEach(function (g, i) {
                 lines.push("");
-                lines.push("    " + (i + 1) + ". \"" + g.name + "\"  —  " +
+                lines.push("    " + (i + 1) + ". \"" + g.name + "\"  -  " +
                            g.entries.length + " events");
                 g.entries.forEach(function (e) {
-                    lines.push("         • " + e.path);
+                    lines.push("         * " + e.path);
                     if (e.name !== g.name) {
                         lines.push("           (spelled: " + e.name + ")");
                     }
@@ -171,11 +171,11 @@ module.exports = {
         } else {
 
             // -- Exact duplicates ---------------------------------------------
-            lines.push("┌─────────────────────────────────────────────────────────────────────┐");
-            lines.push("│  EXACT DUPLICATES  (" + exactDupes.length + ")" +
-                       repeatStr(" ", Math.max(0, 47 - ("" + exactDupes.length).length)) + "│");
-            lines.push("│  Identical names. Ambiguous for any name-only lookup.               │");
-            lines.push("└─────────────────────────────────────────────────────────────────────┘");
+            lines.push("+---------------------------------------------------------------------+");
+            lines.push("|  EXACT DUPLICATES  (" + exactDupes.length + ")" +
+                       repeatStr(" ", Math.max(0, 47 - ("" + exactDupes.length).length)) + "|");
+            lines.push("|  Identical names. Ambiguous for any name-only lookup.               |");
+            lines.push("+---------------------------------------------------------------------+");
 
             if (exactDupes.length === 0) {
                 lines.push("");
@@ -187,12 +187,12 @@ module.exports = {
             // -- Case-only duplicates -----------------------------------------
             lines.push("");
             lines.push("");
-            lines.push("┌─────────────────────────────────────────────────────────────────────┐");
-            lines.push("│  CASE-ONLY DUPLICATES  (" + caseOnlyDupes.length + ")" +
-                       repeatStr(" ", Math.max(0, 43 - ("" + caseOnlyDupes.length).length)) + "│");
-            lines.push("│  Differ only by letter case — a collision if lookup ignores case.   │");
-            lines.push("│  Full group listed, so exact duplicates may repeat from above.      │");
-            lines.push("└─────────────────────────────────────────────────────────────────────┘");
+            lines.push("+---------------------------------------------------------------------+");
+            lines.push("|  CASE-ONLY DUPLICATES  (" + caseOnlyDupes.length + ")" +
+                       repeatStr(" ", Math.max(0, 43 - ("" + caseOnlyDupes.length).length)) + "|");
+            lines.push("|  Differ only by letter case - a collision if lookup ignores case.   |");
+            lines.push("|  Full group listed, so exact duplicates may repeat from above.      |");
+            lines.push("+---------------------------------------------------------------------+");
 
             if (caseOnlyDupes.length === 0) {
                 lines.push("");
