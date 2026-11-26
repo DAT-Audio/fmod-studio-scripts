@@ -1,5 +1,5 @@
 // FMOD Studio Script — Copy Selected Event Names
-// Version: 1.0.0
+// Version: 1.1.0
 // ---------------------------------------------------------------------------
 // Copies the NAMES of the events selected in the Event browser to the system
 // clipboard, one per line — names only, never paths and never GUIDs.
@@ -10,8 +10,9 @@
 //   • Anything else selected     — ignored, and counted in the summary.
 //
 // The list is de-duplicated by object (selecting a folder AND an event inside it
-// yields that event once) and sorted alphabetically, case-insensitively, so the
-// result matches the browser's own ordering and is the same every run.
+// yields that event once). Output keeps the order the items were selected in
+// (not sorted); select top-to-bottom to get top-to-bottom. Folders are expanded
+// in place, in their own item order.
 //
 // Read-only: this script never modifies the project.
 //
@@ -34,7 +35,7 @@
 "use strict";
 
 // Shown in the window title / console output; see the pack's top-level README.
-var CSN_VERSION = "1.0.0";
+var CSN_VERSION = "1.1.0";
 
 studio.menu.addMenuItem({
     name: "DAT-audio Utilities\\Copy Selected Event Names",
@@ -66,7 +67,7 @@ studio.menu.addMenuItem({
 
         // ── Collect ──────────────────────────────────────────────────────────
 
-        var names   = [];   // event names, in traversal order (sorted later)
+        var names   = [];   // event names, in selection order
         var seen    = {};   // object key -> true, so an event is counted once
         var ignored = 0;    // selected items that were neither event nor folder
         var unnamed = 0;    // events with an empty name
@@ -144,14 +145,8 @@ studio.menu.addMenuItem({
             return;
         }
 
-        // Case-insensitive alphabetical, with a case-sensitive tie-break so the
-        // order is total and therefore identical on every run.
-        names.sort(function (a, b) {
-            var al = a.toLowerCase();
-            var bl = b.toLowerCase();
-            if (al !== bl) return al < bl ? -1 : 1;
-            return a < b ? -1 : (a > b ? 1 : 0);
-        });
+        // No sorting: names stay in the order the items were selected (folders
+        // expanded in place, in their own item order).
 
         var uniqueNames = 0;
         var seenName    = {};

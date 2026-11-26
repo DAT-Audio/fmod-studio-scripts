@@ -20,7 +20,7 @@ Rows marked ↳ are checks inside the **Audit & Detect…** window, not menu ite
 | ↳ Audit Looping Events for Long Asset presence | 1.1.1 | `Audit & Detect/Audit Looping Events for Long Asset presence.js` |
 | ↳ Detect Duplicate Event Names | 1.1.1 | `Audit & Detect/Detect Duplicate Event Names.js` |
 | ↳ Detect Loudness of Selected Assets | 1.2.1 | `Audit & Detect/Detect Loudness of Selected Assets.js` |
-| Copy Selected Event Names | 1.0.0 | `Copy Selected Event Names.js` |
+| Copy Selected Event Names | 1.1.0 | `Copy Selected Event Names.js` |
 | Copy-Paste Conditions & Automation | 1.5.0 | `Copy-Paste Conditions & Automation.js` |
 | Edit Events in Batch… | 0.10.1 | `Edit Events in Batch.js` |
 | Open Automation Curve Library… | 0.9.7 (script 0.8.6) | `Open Automation Curve Library.js` + `../../Tools/AutomationCurveLibrary/` |
@@ -360,15 +360,17 @@ part, which lives in `Tools/FMOD_Event_Recorder/`.
 
 ### Clipboard
 
-**Copy Selected Event Names** (v1.0.0) is a deliberately simple, one-click tool rather than an audit.
+**Copy Selected Event Names** (v1.1.0) is a deliberately simple, one-click tool rather than an audit.
 Select events (or folders) in the Event browser and it puts their **names** on the
 clipboard, one per line, with **no GUIDs and no `event:/` paths**. That's just the bare
 names, ready to paste into a spreadsheet, a ticket or game code. Folders are recursed, the
-list is sorted alphabetically, and an event selected twice (directly and via its folder) is
+names keep the order you selected them in, and an event selected twice (directly and via its folder) is
 listed once.
 
 ## What's new in 1.8.0
 
+- **Copy Selected Event Names** 1.1.0: the names are copied in the order you selected
+  them, not sorted alphabetically. Select top to bottom to get top-to-bottom order.
 - **Detect Loudness of Selected Assets** 1.2.1: the measurement moves into a small helper,
   `Tools/LoudnessCompanion/` (macOS and Windows). It reads the audio files directly, so the
   check works on FMOD 2.02 as well as 2.03, and it is much faster on long files. It also reads
