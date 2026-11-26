@@ -365,7 +365,7 @@ Select events (or folders) in the Event browser and it puts their **names** on t
 clipboard, one per line, with **no GUIDs and no `event:/` paths**. That's just the bare
 names, ready to paste into a spreadsheet, a ticket or game code. Folders are recursed, the
 names keep the order you selected them in, and an event selected twice (directly and via its folder) is
-listed once.
+listed once. Within a selected folder, events come out in the folder's own order, as shown in the Event Editor.
 
 ## What's new in 1.8.0
 
